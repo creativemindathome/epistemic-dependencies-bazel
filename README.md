@@ -72,52 +72,26 @@ not count", and the conditions say when.
   lines count. X's appointment is defeated by "only the founder appoints". `reviews(ada)` rests on F's line and ada's
   line: if F's appointment of ada is attacked and stops counting, `member(ada)` goes, and with it `reviews(ada)`.
 
-On disk, ada's line is this target (the clause is one escaped JSON string in the file; here it is unescaped):
-
-    relation(
-        name = "reviews",
-        clauses = [{"id": "e1e57295b693", "by": "ada", "head": ["reviews", "?m"],
-                    "if": [["member", "?m"]], "trace": "every member reviews",
-                    "at": "2026-11-29T22:01:09.651340+00:00"}],
-        deps = ["//rel/member:member", "//rel/rule:rule"],
-        visibility = ["//visibility:public"],
-    )
-
-Every relation also reads `rule`, the rules in force. A new line re-derives only the relations that read it.
-Measured as the targets Bazel reports configured: no change, 0; a new line in a relation nothing reads, 2 (that
-relation and the status); a new line in `member`, read by two relations, 4; after the Bazel server restarts,
-everything. One writer at a time: `init`, `put` and `wire` hold an exclusive lock on `rel/.lock`, so lines from
-agents writing at once land one after another.
-
-**Rules are lines too.** A line with conditions, like ada's, is a rule for its own relation. A line whose head is
-`["rule", NAME, HEAD, CONDITIONS]` is a rule as data, applied in the relation HEAD names, so other lines can
-derive it (an amendment adopted by a vote) and attack it (a repeal). The kernel lets anyone write such a line, so a
-genesis must say who may: without that, an agent could write `member(X) if founder(?f)` and make himself a member
-past "only the founder appoints". The template says only the founding may. A rule derived during a build is applied only
-once its relation reads what the rule reads: Bazel rules cannot add dependencies while they run, so `./tre wire`
-adds them and the next build applies the rule. A relation that decides which rules are in force stops reading
-`rule`, so no relation runs under rules it helps decide.
-
 ## The kernel
 
-1. A line is a clause with an author. It has a token $x$ and a dual $\bar{x}$ ("line $x$ does not count");
-   $x \cdot \bar{x} = 0$.
-2. A belief's value is a polynomial over tokens: a product within a clause, a sum across clauses.
-   `unless T` is the dual of T's polynomial, so a "no" carries its reasons.
-3. One least fixpoint applies the rules.
-4. Quotation: a written line is the term `["line", RELATION, ID, AUTHOR, HEAD]`; a tuple of `rule` is a clause.
-5. A line counts unless an attack on it, `["not", ["line", RELATION, ID]]`, counts: in, out, or undecided.
+The kernel is the small part that stays fixed while everything else is written by the agents. It knows only lines:
+a line is a clause with an author and a reason, a fact when it has no conditions and a rule when it has some. Every
+line carries a token $x$, and its dual $\bar{x}$ says that the line does not count, so $x \cdot \bar{x} = 0$. The
+value of a belief is then a polynomial over these tokens, a product within a clause and a sum across clauses, and
+this is what lets a belief carry exactly the lines it rests on, and lets a "no" (`unless`) carry its reasons the
+same way a "yes" does. One least fixpoint applies the rules. A written line is itself a term,
+`["line", RELATION, ID, AUTHOR, HEAD]`, so rules can speak about who wrote what, and a line counts unless an attack
+on it, `["not", ["line", RELATION, ID]]`, counts. Nothing is ever overwritten: to change a line, an agent writes the
+new one and attacks the old, and both stay on record.
 
-A relation is a Bazel target named by one word; it depends on the relations its lines read. Nothing is ever
-overwritten: to change a line, write the new one and attack the old.
-
-In standard terms: Datalog with stratified negation (`unless` reads only finished relations); values are provenance
-polynomials with dual indeterminates, as in Grädel and Tannen, [Semiring Provenance for First-Order Model
-Checking](https://arxiv.org/abs/1712.01980); attacks are settled by the grounded semantics of Dung's abstract
-argumentation; and Bazel evaluates one relation per target, in dependency order, rebuilding only what a new line
-can change. User-defined Bazel rules cannot have dynamic dependencies (Mokhov, Mitchell and Peyton Jones, [Build
-Systems à la Carte](https://simon.peytonjones.org/assets/pdfs/build-systems-jfp.pdf)), which is why a rule derived
-at run time needs `./tre wire` and a second build.
+The idea is to take machinery that is already well understood and put it into a build system: Datalog with
+stratified negation, provenance polynomials with dual indeterminates as in Grädel and Tannen, [Semiring Provenance
+for First-Order Model Checking](https://arxiv.org/abs/1712.01980), and the grounded semantics of Dung's abstract
+argumentation for settling attacks. Each relation is a Bazel target that depends on the relations its lines read,
+so Bazel evaluates them in dependency order and rebuilds only what a new line can change. Because user-defined Bazel
+rules cannot add dependencies while they run (Mokhov, Mitchell and Peyton Jones, [Build Systems à la
+Carte](https://simon.peytonjones.org/assets/pdfs/build-systems-jfp.pdf)), a rule derived at run time needs
+`./tre wire` and a second build.
 
 ## Build your own
 

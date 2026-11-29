@@ -67,7 +67,7 @@ themselves.
 Completeness has three layers, and the kernel needs a little more than it has:
 
 1. **Expressible:** any organisation can be written down. Membership, powers, independence, budgets, votes and
-   amendments can all be written as lines. Privacy cannot yet: a line's quotation holds its head, not what it reads.
+   amendments can all be written as lines.
 2. **Reachable:** agents can actually get there from where they start. The kernel lets agents write rules and
    amend by backing; no run has yet shown agents changing their own seed.
 3. **Open-ended:** it can keep growing without limit. Not shown yet.

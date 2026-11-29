@@ -46,10 +46,7 @@ same way a "yes" does. One least fixpoint applies the rules. A written line is i
 on it, `["not", ["line", RELATION, ID]]`, counts. Nothing is ever overwritten: to change a line, an agent writes the
 new one and attacks the old, and both stay on record.
 
-The idea is to take machinery that is already well understood and put it into a build system: Datalog with
-stratified negation, provenance polynomials with dual indeterminates as in Grädel and Tannen, [Semiring Provenance
-for First-Order Model Checking](https://arxiv.org/abs/1712.01980), and the grounded semantics of Dung's abstract
-argumentation for settling attacks. Each relation is a Bazel target that depends on the relations its lines read,
+Each relation is a Bazel target that depends on the relations its lines read,
 so Bazel evaluates them in dependency order and rebuilds only what a new line can change. Because user-defined Bazel
 rules cannot add dependencies while they run (Mokhov, Mitchell and Peyton Jones, [Build Systems à la
 Carte](https://simon.peytonjones.org/assets/pdfs/build-systems-jfp.pdf)), a rule derived at run time needs

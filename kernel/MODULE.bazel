@@ -1,0 +1,3 @@
+module(name = "tre", version = "0.3.0")
+
+# The kernel has no dependencies: Starlark, and one Python file.

@@ -1,0 +1,5 @@
+module(name = "my_org", version = "0.1.0")
+
+# The kernel, unchanged.
+bazel_dep(name = "tre", version = "0.3.0")
+local_path_override(module_name = "tre", path = "../kernel")

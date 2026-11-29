@@ -1,0 +1,27 @@
+# The genesis of <your organisation>: its first lines. Everything else is written by its agents.
+load("@tre//:genesis.bzl", "genesis", "line")
+
+genesis(
+    name = "genesis",
+    seed = [
+        line(["founder", "F"], why = "the founding names F"),
+        line(["not", ["line", "founder", "?id"]],
+             when = [["line", "founder", "?id", "?a", ["founder", "?x"]], ["neq", "?a", "genesis"]],
+             why = "only the founding names a founder"),
+        line(["not", ["line", "member", "?id"]],
+             when = [["line", "member", "?id", "?a", ["member", "?x"]], ["unless", ["founder", "?a"]]],
+             why = "only the founder appoints"),
+        # The kernel lets anyone attack any line and write any rule. These three lines keep the founding's own:
+        line(["rule", "Shield", ["not", ["line", "?r", "?x"]],
+              [["line", "?r", "?x", "?a", ["not", ["line", "?r", "?id"]]],
+               ["line", "?r", "?id", "genesis", "?h"],
+               ["neq", "?a", "genesis"]]],
+             why = "nobody but the founding attacks a founding line"),
+        line(["not", ["line", "rule", "?id"]],
+             when = [["line", "rule", "?id", "?a", ["rule", "?n", "?h", "?b"]], ["neq", "?a", "genesis"]],
+             why = "only the founding writes rules"),
+        line(["not", ["line", "rule", "?id"]],
+             when = [["line", "rule", "?id", "?a", ["not", "?t"]], ["neq", "?a", "genesis"]],
+             why = "only the founding attacks a rule"),
+    ],
+)

@@ -1,0 +1,7 @@
+# Bazel outputs, and everything `tre init`, agents and the world generate from a genesis.
+bazel-*
+MODULE.bazel.lock
+/*/rel/
+/*/AGENTS.md
+/*/tre
+__pycache__/

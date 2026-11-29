@@ -1,0 +1,6 @@
+# The kernel's own package: the two observer flags.
+load(":tre.bzl", "as_of_flag", "without_flag")
+
+without_flag(name = "without", build_setting_default = "", visibility = ["//visibility:public"])
+
+as_of_flag(name = "as_of", build_setting_default = "", visibility = ["//visibility:public"])
